@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { Pie } from 'react-chartjs-2'
 import { useOlympicsData } from '../hooks/useOlympicsData'
 import { calculateTotalMedals, getUniqueGamesCount } from '../services/olympic.service'
-import Indicator from '../components/Indicator'
+import type { IndicatorData } from '../components/HeaderComponent'
+import HeaderComponent from '../components/HeaderComponent'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 
@@ -30,9 +31,18 @@ const Home: FC = () => {
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} />
+  if (data.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <p className="text-xl text-gray-400">Aucune donnée disponible.</p>
+      </div>
+    )
+  }
 
-  const totalParticipatingCountries = data.length
-  const totalGamesEditions = getUniqueGamesCount(data)
+  const indicators: IndicatorData[] = [
+    { title: 'Pays participants', value: data.length, color: 'text-blue-400' },
+    { title: 'Éditions des JO', value: getUniqueGamesCount(data), color: 'text-green-400' },
+  ]
 
   const chartData = {
     labels: data.map((country) => country.name),
@@ -68,41 +78,23 @@ const Home: FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
+    <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8">
-          Historique des Jeux Olympiques - TéléSport
-        </h1>
+        <HeaderComponent
+          title="Historique des Jeux Olympiques"
+          subtitle="Explorez les performances des pays au fil des années."
+          indicators={indicators}
+        />
 
-        <div className="mb-8">
-          <p className="text-lg">
-            Bienvenue sur la page dédiée à l'historique des Jeux Olympiques.
-            Explorez les performances des pays au fil des années.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <Indicator
-            title="Pays participants"
-            value={totalParticipatingCountries}
-            color="text-blue-400"
-          />
-          <Indicator
-            title="Éditions des JO"
-            value={totalGamesEditions}
-            color="text-green-400"
-          />
-        </div>
-
-        <div className="bg-gray-800 p-8 rounded-lg shadow-xl mb-4">
-          <div style={{ height: '400px' }}>
+        <div className="bg-gray-800 p-4 sm:p-6 lg:p-8 rounded-lg shadow-xl mb-4">
+          <div className="h-64 sm:h-80 lg:h-96" role="img" aria-label="Graphique en secteurs du nombre total de médailles par pays">
             <Pie data={chartData} options={chartOptions} />
           </div>
         </div>
 
-        <div className="text-sm text-gray-400">
-          <p>Cliquez sur un pays pour voir ses détails</p>
-        </div>
+        <p className="text-sm text-gray-400">
+          Cliquez sur un pays pour voir ses détails
+        </p>
       </div>
     </div>
   )

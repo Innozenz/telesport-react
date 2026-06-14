@@ -8,6 +8,7 @@ import {
   BarElement,
   LineElement,
   PointElement,
+  Filler,
 } from 'chart.js'
 
 ChartJS.register(
@@ -19,4 +20,5 @@ ChartJS.register(
   BarElement,
   LineElement,
   PointElement,
+  Filler,
 )
